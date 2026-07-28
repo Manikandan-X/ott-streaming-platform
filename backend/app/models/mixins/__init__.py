@@ -1,0 +1,1 @@
+from app.models.mixins.timestamp_mixin import TimestampMixin

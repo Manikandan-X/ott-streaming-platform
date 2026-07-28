@@ -1,0 +1,15 @@
+* text=auto
+
+*.py text
+*.js text
+*.css text
+*.html text
+*.md text
+
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.mp4 binary
+*.mp3 binary
+*.webm binary

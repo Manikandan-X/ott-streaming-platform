@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Create account -- Waveline</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-visual">
+      <span class="brand-mark" style="width:32px;height:26px;margin-bottom:24px;"></span>
+      <h1>Your API key is issued the moment you join.</h1>
+      <p>Every account gets a unique key and token pair -- no raw file access, ever.</p>
+    </div>
+    <div class="auth-form-side">
+      <div class="card card-pad">
+        <h2>Create your account</h2>
+        <p class="mb-0" style="margin-bottom:24px;">Already have one? <a href="index.html" style="color:var(--accent); font-weight:600;">Sign in</a></p>
+
+        <form id="signup-form" novalidate>
+          <div class="field">
+            <label for="signup-fullname">Full name</label>
+            <input id="signup-fullname" name="fullName" type="text" autocomplete="name" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label for="signup-email">Email</label>
+            <input id="signup-email" name="email" type="email" autocomplete="email" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label for="signup-password">Password</label>
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" />
+            <span class="field-hint">At least 8 characters.</span>
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label for="signup-confirm">Confirm password</label>
+            <input id="signup-confirm" name="confirmPassword" type="password" autocomplete="new-password" />
+            <span class="field-error"></span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Create account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign in -- Waveline</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-visual">
+      <span class="brand-mark" style="width:32px;height:26px;margin-bottom:24px;"></span>
+      <h1>Every show, every track, one signal.</h1>
+      <p>Waveline streams video and music through a single secured pipeline -- JWT and API-key protected end to end.</p>
+    </div>
+    <div class="auth-form-side">
+      <div class="card card-pad">
+        <h2>Sign in</h2>
+        <p class="mb-0" style="margin-bottom:24px;">New here? <a href="signup.html" style="color:var(--accent); font-weight:600;">Create an account</a></p>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" />
+            <span class="field-error"></span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/nav.js"></script>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>

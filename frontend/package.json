@@ -1,0 +1,9 @@
+{
+  "name": "waveline-ott-frontend",
+  "version": "1.0.0",
+  "description": "Vanilla HTML/CSS/JS frontend for the OTT streaming platform (video + music, JWT + API-key secured).",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve . -l 5500"
+  }
+}
