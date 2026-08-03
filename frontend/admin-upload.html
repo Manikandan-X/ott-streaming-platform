@@ -12,7 +12,7 @@
 
   <main class="container" style="padding-bottom:60px;">
     <h1 class="mt-24" style="font-size:24px;">Admin console</h1>
-    <p>Users, content, plans, and categories -- backed directly by your <code class="mono">/admin/*</code> API.</p>
+    <p>Manage users, content, plans, and categories.</p>
 
     <div class="admin-tabs mt-24" id="admin-tabs">
       <button class="admin-tab active" data-tab="dashboard">Dashboard</button>
@@ -20,6 +20,9 @@
       <button class="admin-tab" data-tab="plans">Plans</button>
       <button class="admin-tab" data-tab="categories">Categories</button>
       <button class="admin-tab" data-tab="users">Users</button>
+      <button class="admin-tab" data-tab="payments">Payments</button>
+      <button class="admin-tab" data-tab="reports">Reports</button>
+      <button class="admin-tab" data-tab="audit">Audit log</button>
     </div>
 
     <!-- ===================== DASHBOARD ===================== -->
@@ -202,15 +205,6 @@
 
     <!-- ===================== CATEGORIES ===================== -->
     <section class="admin-panel" id="panel-categories" hidden>
-      <div class="card card-pad mt-24">
-        <span class="tag">Read-only</span>
-        <p style="margin-top:8px;">
-          Your backend doesn't expose a create/update/delete endpoint for categories yet
-          (only <code class="mono">GET /admin/categories</code>). This list is for reference --
-          add categories directly in the database, or add admin endpoints for them and I can
-          wire up a form here.
-        </p>
-      </div>
       <div class="card mt-24">
         <table id="categories-table">
           <thead><tr><th>ID</th><th>Name</th></tr></thead>
@@ -223,13 +217,6 @@
 
     <!-- ===================== USERS ===================== -->
     <section class="admin-panel" id="panel-users" hidden>
-      <div class="card card-pad mt-24">
-        <span class="tag">Note</span>
-        <p style="margin-top:8px;">
-          No user creation endpoint is exposed either -- accounts are created via normal signup.
-          This tab covers edit (name, active, verified) and delete, matching what your API supports.
-        </p>
-      </div>
       <div class="card mt-24" style="overflow-x:auto;">
         <table id="users-table">
           <thead>
@@ -241,6 +228,79 @@
         </table>
       </div>
     </section>
+
+    <!-- ===================== PAYMENTS ===================== -->
+    <section class="admin-panel" id="panel-payments" hidden>
+      <div class="stat-strip mt-24" id="revenue-mount"></div>
+      <div class="rail-title">
+        <h2>All payments</h2>
+      </div>
+      <div class="card" style="overflow-x:auto;">
+        <table id="admin-payments-table">
+          <thead>
+            <tr><th>Date</th><th>User</th><th>Plan</th><th>Amount</th><th>Method</th><th>Status</th></tr>
+          </thead>
+          <tbody id="admin-payments-table-body">
+            <tr><td colspan="6"><div class="empty-state"><div class="signal-loader"><span></span><span></span><span></span><span></span><span></span></div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== REPORTS ===================== -->
+    <section class="admin-panel" id="panel-reports" hidden>
+      <div class="card card-pad mt-24">
+        <div class="flex-between">
+          <div>
+            <span class="tag">Export</span>
+            <h3 style="margin-top:6px;">Download report</h3>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button id="download-csv-btn" class="btn btn-ghost btn-sm">Download CSV</button>
+            <button id="download-pdf-btn" class="btn btn-ghost btn-sm">Download PDF</button>
+            <button id="send-report-email-btn" class="btn btn-primary btn-sm">Email to admins</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail-title"><h2>Subscription summary</h2></div>
+      <div class="stat-strip" id="sub-summary-mount"></div>
+
+      <div class="rail-title"><h2>Plan distribution</h2></div>
+      <div class="card" style="overflow-x:auto;">
+        <table id="plan-distribution-table">
+          <thead><tr><th>Plan</th><th>Users</th></tr></thead>
+          <tbody id="plan-distribution-table-body">
+            <tr><td colspan="2"><div class="empty-state"><div class="signal-loader"><span></span><span></span><span></span><span></span><span></span></div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rail-title"><h2>Monthly revenue</h2></div>
+      <div class="card" style="overflow-x:auto;">
+        <table id="monthly-revenue-table">
+          <thead><tr><th>Month</th><th>Revenue</th></tr></thead>
+          <tbody id="monthly-revenue-table-body">
+            <tr><td colspan="2"><div class="empty-state"><div class="signal-loader"><span></span><span></span><span></span><span></span><span></span></div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== AUDIT LOG ===================== -->
+    <section class="admin-panel" id="panel-audit" hidden>
+      <div class="card mt-24" style="overflow-x:auto;">
+        <table id="audit-table">
+          <thead>
+            <tr><th>Date</th><th>Admin</th><th>Affected user</th><th>Action</th><th>Details</th></tr>
+          </thead>
+          <tbody id="audit-table-body">
+            <tr><td colspan="5"><div class="empty-state"><div class="signal-loader"><span></span><span></span><span></span><span></span><span></span></div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
   </main>
 
   <script src="js/config.js"></script>

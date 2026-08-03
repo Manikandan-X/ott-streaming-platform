@@ -6,3 +6,6 @@ from app.models.category import Category
 from app.models.content import Content
 from app.models.favorite import Favorite
 from app.models.watch_history import WatchHistory
+from app.models.admin_audit_log import AdminAuditLog
+from app.models.payment import Payment
+from app.models.report_log import ReportLog

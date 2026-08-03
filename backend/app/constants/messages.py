@@ -19,6 +19,13 @@ class SubscriptionMessage:
     ALREADY_SUBSCRIBED = "You already have an active subscription."
     NO_ACTIVE_SUBSCRIPTION = "No active subscription found."
 
+class PaymentMessage:
+
+    PAYMENT_SUCCESS = "Payment completed successfully."
+    PAYMENT_FAILED = "Payment failed."
+    PAYMENT_REFUNDED = "Payment refunded successfully."
+    PAYMENT_NOT_FOUND = "Payment not found."
+    RETRY_SUCCESS = "Payment retried successfully."
 
 class ApiKeyMessage:
     GENERATED = "API key generated successfully."
@@ -42,6 +49,8 @@ class StreamingMessage:
     FILE_NOT_FOUND = "Content file not found."
     SUBSCRIPTION_REQUIRED = "Active subscription required."
     UPGRADE_REQUIRED = "Upgrade your subscription to access this content."
+    SUBSCRIPTION_EXPIRED = "Your subscription has expired. Please renew to continue streaming."
+
 
     
 class FavoriteMessage:

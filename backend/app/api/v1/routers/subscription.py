@@ -8,8 +8,12 @@ from app.schemas.subscription import (
     SubscriptionPlanResponse,
     UserSubscriptionResponse,
     SubscriptionRenewRequest,
+    ProrationPreviewResponse,
+    ChangePlanResponse,
+    UsageMetricsResponse,
 )
 from app.services.subscription_service import subscription_service
+from app.schemas.payment import PaymentCreateRequest
 
 router = APIRouter(
     prefix="/subscriptions",
@@ -31,6 +35,7 @@ def get_plans(
 )
 def subscribe(
     plan_id: int,
+    request: PaymentCreateRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -38,8 +43,10 @@ def subscribe(
         db=db,
         user=current_user,
         plan_id=plan_id,
+        payment_method=request.payment_method,
+        simulate_failure=request.simulate_failure,
     )
-    
+        
 @router.get(
     "/my-subscription",
     response_model=UserSubscriptionResponse,
@@ -52,7 +59,53 @@ def my_subscription(
         db=db,
         user=current_user,
     )
+
+@router.get(
+    "/usage-metrics",
+    response_model=UsageMetricsResponse,
+)
+def get_usage_metrics(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+
+    return subscription_service.get_usage_metrics(
+        db=db,
+        user=current_user,
+    )
     
+@router.get(
+    "/proration-preview/{new_plan_id}",
+    response_model=ProrationPreviewResponse,
+)
+def preview_proration(
+    new_plan_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+
+    return subscription_service.preview_proration(
+        db=db,
+        user=current_user,
+        new_plan_id=new_plan_id,
+    )
+
+@router.put(
+    "/change-plan/{new_plan_id}",
+    response_model=ChangePlanResponse,
+)
+def change_plan(
+    new_plan_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+
+    return subscription_service.change_plan(
+        db=db,
+        user=current_user,
+        new_plan_id=new_plan_id,
+    )
+            
 @router.put(
     "/renew",
 )

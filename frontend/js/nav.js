@@ -69,3 +69,44 @@ function toast(message, type = "info") {
     setTimeout(() => el.remove(), 250);
   }, 3500);
 }
+
+/**
+ * Reusable confirmation modal. Resolves true if confirmed, false if
+ * cancelled/dismissed. `bodyHtml` may include structured content (used
+ * for the proration preview), not just plain text.
+ *
+ * Usage: const ok = await confirmModal({ title, bodyHtml, confirmLabel, danger });
+ */
+function confirmModal({ title, bodyHtml, confirmLabel = "Confirm", cancelLabel = "Cancel", danger = false }) {
+  return new Promise((resolve) => {
+    let root = document.getElementById("modal-root");
+    if (!root) {
+      root = document.createElement("div");
+      root.id = "modal-root";
+      document.body.appendChild(root);
+    }
+    root.innerHTML = `
+      <div class="modal-backdrop">
+        <div class="modal-card card">
+          <h3>${title}</h3>
+          <div class="modal-body">${bodyHtml}</div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" id="modal-cancel-btn">${cancelLabel}</button>
+            <button class="btn ${danger ? "btn-danger" : "btn-primary"}" id="modal-confirm-btn">${confirmLabel}</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const close = (result) => {
+      root.innerHTML = "";
+      resolve(result);
+    };
+
+    root.querySelector("#modal-cancel-btn").addEventListener("click", () => close(false));
+    root.querySelector(".modal-backdrop").addEventListener("click", (e) => {
+      if (e.target.classList.contains("modal-backdrop")) close(false);
+    });
+    root.querySelector("#modal-confirm-btn").addEventListener("click", () => close(true));
+  });
+}

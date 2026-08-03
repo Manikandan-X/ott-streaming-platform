@@ -8,10 +8,13 @@ from app.api.dependencies.admin import get_current_admin
 from app.core.database import get_db
 from app.models.user import User
 from app.schemas.admin import (
-    AdminCreateContentRequest,
+    AdminApplyDiscountRequest,
     AdminUpdateContentRequest,
     AdminUpdateUserRequest,
     DashboardResponse,AdminContentResponse,
+    AdminChangeSubscriptionRequest,
+    AdminAuditLogResponse,
+    AdminCreditRequest,
 )
 
 from app.schemas.subscription import (
@@ -26,6 +29,8 @@ from app.schemas.subscription import (
 )
 from app.schemas.user import UserResponse
 from app.services.admin_service import admin_service
+from app.schemas.payment import AdminPaymentResponse
+from app.services.payment_service import payment_service
 
 router = APIRouter(
     prefix="/admin",
@@ -89,8 +94,84 @@ def delete_user(
         db,
         user_id,
     )
+    
+@router.patch(
+    "/users/{user_id}/subscription",
+)
+def change_user_subscription(
+    user_id: int,
+    request: AdminChangeSubscriptionRequest,
+    db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_admin),
+):
+    return admin_service.change_user_subscription(
+        db=db,
+        admin=current_admin,
+        user_id=user_id,
+        plan_id=request.plan_id,
+    )
 
+@router.patch(
+    "/users/{user_id}/pause-subscription",
+)
+def pause_subscription(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_admin),
+):
+    return admin_service.pause_subscription(
+        db=db,
+        admin=current_admin,
+        user_id=user_id,
+    )
+    
 
+@router.patch(
+    "/users/{user_id}/resume-subscription",
+)
+def resume_subscription(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_admin),
+):
+    return admin_service.resume_subscription(
+        db=db,
+        admin=current_admin,
+        user_id=user_id,
+    )
+
+@router.post(
+    "/users/{user_id}/credits",
+)
+def add_credit(
+    user_id: int,
+    request: AdminCreditRequest,
+    db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_admin),
+):
+    return admin_service.add_credit(
+        db=db,
+        admin=current_admin,
+        user_id=user_id,
+        request=request,
+    )
+
+@router.patch(
+    "/users/{user_id}/discount",
+)
+def apply_discount(
+    user_id: int,
+    request: AdminApplyDiscountRequest,
+    db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_admin),
+):
+    return admin_service.apply_discount(
+        db=db,
+        admin=current_admin,
+        user_id=user_id,
+        request=request,
+    )
+        
 # ============================
 # Content Management
 # ============================
@@ -265,9 +346,6 @@ def delete_plan(
     )
 
 
-# ============================
-# Dashboard
-# ============================
 @router.get(
     "/categories",
     response_model=list[CategoryResponse],
@@ -279,7 +357,50 @@ def get_categories(
     return admin_service.get_categories(
         db,
     )
+
+@router.get(
+    "/audit-logs",
+    response_model=list[AdminAuditLogResponse],
+)
+def get_audit_logs(
+    db: Session = Depends(get_db),
+):
+    return admin_service.get_audit_logs(
+        db,
+    )
     
+# ============================
+# Payments
+# ============================
+
+@router.get(
+    "/payments",
+    response_model=list[AdminPaymentResponse],
+)
+def get_all_payments(
+    db: Session = Depends(get_db),
+):
+    return payment_service.get_all_payments(
+        db,
+    )
+
+
+@router.get(
+    "/payments/revenue",
+)
+def total_revenue(
+    db: Session = Depends(get_db),
+):
+    return {
+        "total_revenue": payment_service.get_total_revenue(
+            db,
+        )
+    }
+    
+# ============================
+# Dashboard
+# ============================
+        
 @router.get(
     "/dashboard",
     response_model=DashboardResponse,

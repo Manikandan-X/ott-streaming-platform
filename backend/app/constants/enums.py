@@ -26,4 +26,18 @@ class SubscriptionStatus(str, Enum):
     ACTIVE = "ACTIVE"
     EXPIRED = "EXPIRED"
     CANCELLED = "CANCELLED"
+    PAUSED = "PAUSED"
+    
+class PaymentStatus(str, Enum):
+    PENDING = "PENDING"
+    SUCCESS = "SUCCESS"
+    FAILED = "FAILED"
+    REFUNDED = "REFUNDED"
+
+
+class PaymentMethod(str, Enum):
+    CARD = "CARD"
+    UPI = "UPI"
+    NET_BANKING = "NET_BANKING"
+    WALLET = "WALLET"
     

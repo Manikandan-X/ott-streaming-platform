@@ -26,10 +26,17 @@ const CONFIG = {
 
     // Subscriptions -- public browse (app/api/v1/routers/subscription.py)
     PLANS: "/subscriptions/plans",
-    SUBSCRIBE: "/subscriptions/subscribe",     // + /{plan_id}, POST, no body
+    SUBSCRIBE: "/subscriptions/subscribe",     // + /{plan_id}, POST, body {payment_method, simulate_failure}
     MY_SUBSCRIPTION: "/subscriptions/my-subscription",
+    USAGE_METRICS: "/subscriptions/usage-metrics",
+    PRORATION_PREVIEW: "/subscriptions/proration-preview", // + /{new_plan_id}
+    CHANGE_PLAN: "/subscriptions/change-plan",             // + /{new_plan_id}, PUT
     RENEW_SUBSCRIPTION: "/subscriptions/renew",
     CANCEL_SUBSCRIPTION: "/subscriptions/cancel",
+
+    // Payments (app/api/v1/routers/payment.py)
+    PAYMENTS: "/payments",              // GET list
+    PAYMENT_RETRY: "/payments",         // + /{id}/retry, POST
 
     // Content -- public browse (app/api/v1/routers/content.py)
     CONTENT_ALL: "/content/",
@@ -50,6 +57,27 @@ const CONFIG = {
     ADMIN_PLANS: "/admin/plans",                 // GET list, POST create, PUT/DELETE + /{id}
     ADMIN_CATEGORIES: "/admin/categories",       // GET list only -- no create/update/delete endpoint yet
     ADMIN_DASHBOARD: "/admin/dashboard",
+
+    // Admin -- per-user subscription management
+    ADMIN_USER_SUBSCRIPTION: "/admin/users",  // + /{id}/subscription  PATCH {plan_id}
+    ADMIN_USER_PAUSE: "/admin/users",         // + /{id}/pause-subscription  PATCH
+    ADMIN_USER_RESUME: "/admin/users",        // + /{id}/resume-subscription  PATCH
+    ADMIN_USER_CREDIT: "/admin/users",        // + /{id}/credits  POST {amount}
+    ADMIN_USER_DISCOUNT: "/admin/users",      // + /{id}/discount  PATCH {discount_percentage, discount_amount}
+
+    ADMIN_AUDIT_LOGS: "/admin/audit-logs",
+
+    // Admin -- payments overview
+    ADMIN_PAYMENTS: "/admin/payments",
+    ADMIN_PAYMENTS_REVENUE: "/admin/payments/revenue",
+
+    // Admin -- reports
+    REPORTS_MONTHLY_REVENUE: "/admin/reports/monthly-revenue",
+    REPORTS_SUBSCRIPTION_SUMMARY: "/admin/reports/subscription-summary",
+    REPORTS_PLAN_DISTRIBUTION: "/admin/reports/plan-distribution",
+    REPORTS_EXPORT_CSV: "/admin/reports/export/csv",
+    REPORTS_EXPORT_PDF: "/admin/reports/export/pdf",
+    REPORTS_SEND_EMAIL: "/admin/reports/send-email",
 
     // Streaming -- JWT + X-API-Key required (app/api/v1/routers/streaming.py)
     STREAM_VIDEO: "/stream/video",     // + /{content_id} -- gated by subscription plan_level vs content's plan_level

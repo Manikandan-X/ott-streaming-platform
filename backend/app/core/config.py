@@ -14,10 +14,17 @@ class Settings(BaseSettings):
 
     database_url: str
 
+    # -----------------------------
+    # SMTP
+    # -----------------------------
+    smtp_host: str
+    smtp_port: int
+    smtp_email: str
+    smtp_password: str
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore",
     )
-
 
 settings = Settings()

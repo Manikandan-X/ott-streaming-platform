@@ -5,12 +5,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.api import api_router
 from app.exceptions.handlers import register_exception_handlers
 from app.core.config import settings
+from app.core.scheduler import start_scheduler
 
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
 )
 
+@app.on_event("startup")
+def startup():
+
+    start_scheduler()
+    
 app.mount(
     "/avatars",
     StaticFiles(directory="app/uploads/avatars"),

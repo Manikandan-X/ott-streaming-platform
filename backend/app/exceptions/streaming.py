@@ -1,6 +1,6 @@
 from app.constants.messages import StreamingMessage
 from app.exceptions.base import AppException
-
+from fastapi import status
 
 class ContentFileNotFoundException(AppException):
 
@@ -25,4 +25,21 @@ class SubscriptionUpgradeRequiredException(AppException):
         super().__init__(
             message=StreamingMessage.UPGRADE_REQUIRED,
             status_code=403,
+        )
+        
+class SubscriptionPausedException(AppException):
+
+    def __init__(self):
+        super().__init__(
+            message="Subscription is currently paused.",
+            status_code=403,
+        )
+        
+class SubscriptionExpiredException(AppException):
+
+    def __init__(self):
+
+        super().__init__(
+            status_code=status.HTTP_403_FORBIDDEN,
+            message=StreamingMessage.SUBSCRIPTION_EXPIRED,
         )

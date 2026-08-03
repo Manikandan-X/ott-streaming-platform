@@ -2,7 +2,8 @@ from app.constants.enums import ContentType
 from app.schemas.base_schema import BaseSchema
 from pathlib import Path
 from pydantic import ConfigDict, field_validator
-
+from datetime import datetime
+from decimal import Decimal
 
 class AdminUpdateUserRequest(BaseSchema):
     full_name: str
@@ -70,3 +71,24 @@ class CategoryResponse(BaseSchema):
     model_config = ConfigDict(
         from_attributes=True,
     )
+    
+class AdminChangeSubscriptionRequest(BaseSchema):
+
+    plan_id: int
+    
+class AdminAuditLogResponse(BaseSchema):
+    id: int
+    admin_user_id: int
+    affected_user_id: int
+    action: str
+    description: str
+    created_at: datetime
+    
+class AdminCreditRequest(BaseSchema):
+
+    amount: Decimal
+    
+class AdminApplyDiscountRequest(BaseSchema):
+
+    discount_percentage: int = 0
+    discount_amount: Decimal = Decimal("0")

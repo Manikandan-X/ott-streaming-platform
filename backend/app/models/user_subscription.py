@@ -64,3 +64,9 @@ class UserSubscription(Base, TimestampMixin):
         "SubscriptionPlan",
         back_populates="subscriptions",
     )
+    
+    payment = relationship(
+        "Payment",
+        back_populates="subscription",
+        uselist=False,
+    )

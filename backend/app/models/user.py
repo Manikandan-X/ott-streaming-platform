@@ -5,6 +5,8 @@ from app.constants.enums import UserRole
 from app.core.database import Base
 from app.models.mixins import TimestampMixin
 from sqlalchemy.orm import relationship
+from sqlalchemy import Numeric
+from decimal import Decimal
 
 
 class User(TimestampMixin, Base):
@@ -27,7 +29,25 @@ class User(TimestampMixin, Base):
         index=True,
         nullable=False,
     )
-    
+
+    credit_balance: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2),
+        default=0,
+        nullable=False,
+    )
+
+    discount_percentage: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        nullable=False,
+    )
+
+    discount_amount: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2),
+        default=0,
+        nullable=False,
+    )
+
     avatar_url: Mapped[str | None] = mapped_column(
         String(500),
         nullable=True,
@@ -55,25 +75,30 @@ class User(TimestampMixin, Base):
         default=False,
         nullable=False,
     )
-    
+
     subscriptions = relationship(
         "UserSubscription",
         back_populates="user",
     )
-    
+
     api_key = relationship(
         "ApiKey",
         back_populates="user",
         uselist=False,
         cascade="all, delete-orphan",
     )
-    
+
     favorites = relationship(
         "Favorite",
         back_populates="user",
     )
-    
+
     watch_history = relationship(
         "WatchHistory",
+        back_populates="user",
+    )
+    
+    payments = relationship(
+        "Payment",
         back_populates="user",
     )

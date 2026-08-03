@@ -1,0 +1,12 @@
+Section,Item,Value
+Monthly Revenue,Month 7,499.00
+Monthly Revenue,Month 8,5745.15
+,,
+Subscriptions,Active,2
+Subscriptions,Paused,3
+Subscriptions,Cancelled,7
+Subscriptions,Expired,2
+,,
+Plan Distribution,Free,1
+Plan Distribution,Basic,7
+Plan Distribution,Premium,6

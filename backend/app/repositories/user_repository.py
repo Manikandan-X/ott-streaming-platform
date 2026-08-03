@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from app.constants.enums import UserRole
 
 from app.models.user import User
 from app.repositories.base_repository import BaseRepository
@@ -31,6 +32,20 @@ class UserRepository(BaseRepository[User]):
             .filter(User.email == email)
             .first()
             is not None
+        )
+        
+        
+    def get_admins(
+        self,
+        db: Session,
+    ):
+
+        return (
+            db.query(self.model)
+            .filter(
+                self.model.role == UserRole.ADMIN,
+            )
+            .all()
         )
         
 user_repository = UserRepository()

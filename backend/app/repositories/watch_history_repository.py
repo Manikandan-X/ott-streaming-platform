@@ -1,3 +1,4 @@
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from sqlalchemy.orm import joinedload
 
@@ -67,6 +68,41 @@ class WatchHistoryRepository(BaseRepository[WatchHistory]):
         )
 
         db.commit()
+        
+    def get_usage_metrics(
+        self,
+        db: Session,
+        user_id: int,
+    ):
+
+        return (
+            db.query(
+                func.count(
+                    WatchHistory.id,
+                ).label(
+                    "watched_contents",
+                ),
+
+                func.coalesce(
+                    func.sum(
+                        WatchHistory.watched_duration,
+                    ),
+                    0,
+                ).label(
+                    "watch_minutes",
+                ),
+
+                func.count().filter(
+                    WatchHistory.completed.is_(True),
+                ).label(
+                    "completed_contents",
+                ),
+            )
+            .filter(
+                WatchHistory.user_id == user_id,
+            )
+            .one()
+        )
 
 
 watch_history_repository = WatchHistoryRepository()

@@ -30,13 +30,20 @@ async function initAdminPage() {
 // ============================================================
 
 function wireTabs() {
+  const loaded = new Set(["dashboard", "content", "plans", "categories", "users"]);
   const tabs = document.querySelectorAll(".admin-tab");
   tabs.forEach(tab => {
-    tab.addEventListener("click", () => {
+    tab.addEventListener("click", async () => {
       tabs.forEach(t => t.classList.remove("active"));
       tab.classList.add("active");
       document.querySelectorAll(".admin-panel").forEach(p => p.hidden = true);
       document.getElementById(`panel-${tab.dataset.tab}`).hidden = false;
+
+      if (loaded.has(tab.dataset.tab)) return;
+      loaded.add(tab.dataset.tab);
+      if (tab.dataset.tab === "payments") await loadAdminPayments();
+      if (tab.dataset.tab === "reports") { wireReportButtons(); await loadReports(); }
+      if (tab.dataset.tab === "audit") await loadAuditLog();
     });
   });
 }
@@ -407,6 +414,163 @@ function editContent(id) {
 }
 
 // ============================================================
+// Payments (admin-wide view)
+// ============================================================
+
+async function loadAdminPayments() {
+  const revMount = document.getElementById("revenue-mount");
+  const body = document.getElementById("admin-payments-table-body");
+
+  try {
+    const rev = await Api.getAdminRevenue();
+    revMount.innerHTML = `
+      <div class="card stat-card"><div class="stat-value">₹${rev.total_revenue}</div><div class="stat-label">Total revenue</div></div>
+    `;
+  } catch (err) {
+    revMount.innerHTML = "";
+  }
+
+  try {
+    const payments = await Api.getAdminPayments();
+    body.innerHTML = payments.length
+      ? payments.map(adminPaymentRowHtml).join("")
+      : `<tr><td colspan="6"><div class="empty-state"><h3>No payments yet</h3></div></td></tr>`;
+  } catch (err) {
+    body.innerHTML = `<tr><td colspan="6"><div class="empty-state"><h3>Couldn't load payments</h3><p>${escapeHtml(err.message)}</p></div></td></tr>`;
+  }
+}
+
+function adminPaymentRowHtml(p) {
+  const date = p.paid_at ? new Date(p.paid_at).toLocaleDateString() : "--";
+  const statusBadge = {
+    SUCCESS: '<span class="badge badge-music">Success</span>',
+    FAILED: '<span class="badge badge-locked">Failed</span>',
+    PENDING: '<span class="badge badge-featured">Pending</span>',
+    REFUNDED: '<span class="badge badge-video">Refunded</span>',
+  }[p.status] ?? escapeHtml(p.status);
+  return `
+    <tr>
+      <td>${date}</td>
+      <td>${escapeHtml(p.user_name)}</td>
+      <td>${escapeHtml(p.plan_name)}</td>
+      <td>₹${p.final_amount}</td>
+      <td>${escapeHtml(p.payment_method)}</td>
+      <td>${statusBadge}</td>
+    </tr>
+  `;
+}
+
+// ============================================================
+// Reports
+// ============================================================
+
+function wireReportButtons() {
+  document.getElementById("download-csv-btn").addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    e.target.textContent = "Downloading...";
+    try {
+      await downloadAuthedFile(Api.reportCsvUrl(), "monthly_report.csv");
+    } catch (err) {
+      toast(err.message, "error");
+    } finally {
+      e.target.disabled = false;
+      e.target.textContent = "Download CSV";
+    }
+  });
+
+  document.getElementById("download-pdf-btn").addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    e.target.textContent = "Downloading...";
+    try {
+      await downloadAuthedFile(Api.reportPdfUrl(), "monthly_report.pdf");
+    } catch (err) {
+      toast(err.message, "error");
+    } finally {
+      e.target.disabled = false;
+      e.target.textContent = "Download PDF";
+    }
+  });
+
+  document.getElementById("send-report-email-btn").addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    e.target.textContent = "Sending...";
+    try {
+      const res = await Api.sendReportsEmail();
+      toast(res.message ?? "Report emailed to admins.", "success");
+    } catch (err) {
+      toast(err.message, "error");
+    } finally {
+      e.target.disabled = false;
+      e.target.textContent = "Email to admins";
+    }
+  });
+}
+
+async function loadReports() {
+  // Subscription summary
+  try {
+    const s = await Api.getSubscriptionSummary();
+    document.getElementById("sub-summary-mount").innerHTML = `
+      <div class="card stat-card"><div class="stat-value">${s.active}</div><div class="stat-label">Active</div></div>
+      <div class="card stat-card"><div class="stat-value">${s.paused}</div><div class="stat-label">Paused</div></div>
+      <div class="card stat-card"><div class="stat-value">${s.cancelled}</div><div class="stat-label">Cancelled</div></div>
+      <div class="card stat-card"><div class="stat-value">${s.expired}</div><div class="stat-label">Expired</div></div>
+    `;
+  } catch (err) {
+    document.getElementById("sub-summary-mount").innerHTML = emptyStateHtml("Couldn't load summary", err.message);
+  }
+
+  // Plan distribution
+  try {
+    const dist = await Api.getPlanDistribution();
+    const body = document.getElementById("plan-distribution-table-body");
+    body.innerHTML = dist.length
+      ? dist.map(d => `<tr><td>${escapeHtml(d.plan_name)}</td><td>${d.total_users}</td></tr>`).join("")
+      : `<tr><td colspan="2"><div class="empty-state"><h3>No data yet</h3></div></td></tr>`;
+  } catch (err) {
+    document.getElementById("plan-distribution-table-body").innerHTML =
+      `<tr><td colspan="2"><div class="empty-state"><h3>Couldn't load</h3><p>${escapeHtml(err.message)}</p></div></td></tr>`;
+  }
+
+  // Monthly revenue
+  try {
+    const revenue = await Api.getMonthlyRevenue();
+    const body = document.getElementById("monthly-revenue-table-body");
+    const monthNames = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    body.innerHTML = revenue.length
+      ? revenue.map(r => `<tr><td>${monthNames[r.month] ?? r.month}</td><td>₹${r.revenue}</td></tr>`).join("")
+      : `<tr><td colspan="2"><div class="empty-state"><h3>No data yet</h3></div></td></tr>`;
+  } catch (err) {
+    document.getElementById("monthly-revenue-table-body").innerHTML =
+      `<tr><td colspan="2"><div class="empty-state"><h3>Couldn't load</h3><p>${escapeHtml(err.message)}</p></div></td></tr>`;
+  }
+}
+
+// ============================================================
+// Audit log
+// ============================================================
+
+async function loadAuditLog() {
+  const body = document.getElementById("audit-table-body");
+  try {
+    const logs = await Api.getAuditLogs();
+    body.innerHTML = logs.length
+      ? logs.map(l => `
+          <tr>
+            <td>${new Date(l.created_at).toLocaleString()}</td>
+            <td>Admin #${l.admin_user_id}</td>
+            <td>User #${l.affected_user_id}</td>
+            <td><span class="badge badge-video">${escapeHtml(l.action)}</span></td>
+            <td>${escapeHtml(l.description)}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="5"><div class="empty-state"><h3>No audit entries yet</h3><p>Actions like plan changes, pauses, credits, and discounts will show up here.</p></div></td></tr>`;
+  } catch (err) {
+    body.innerHTML = `<tr><td colspan="5"><div class="empty-state"><h3>Couldn't load audit log</h3><p>${escapeHtml(err.message)}</p></div></td></tr>`;
+  }
+}
+
+// ============================================================
 // Users
 // ============================================================
 
@@ -454,9 +618,121 @@ async function loadUsersTable() {
         }
       });
     });
+
+    body.querySelectorAll("[data-manage-user]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        openUserManageModal(Number(btn.dataset.manageUser), btn.dataset.manageName);
+      });
+    });
   } catch (err) {
     body.innerHTML = `<tr><td colspan="7"><div class="empty-state"><h3>Couldn't load users</h3><p>${escapeHtml(err.message)}</p></div></td></tr>`;
   }
+}
+
+/**
+ * A user's plan/subscription status isn't visible from GET /admin/users
+ * (that response has no subscription fields), so this modal offers all
+ * five actions directly rather than trying to pre-select a current state.
+ * Backend errors (e.g. "no active subscription") surface via toast.
+ */
+function openUserManageModal(userId, userName) {
+  let root = document.getElementById("modal-root");
+  if (!root) {
+    root = document.createElement("div");
+    root.id = "modal-root";
+    document.body.appendChild(root);
+  }
+
+  const planOptions = plansCache.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (tier ${p.plan_level})</option>`).join("");
+
+  root.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal-card card" style="max-width:480px;">
+        <h3>Manage ${escapeHtml(userName)}</h3>
+        <div class="modal-body">
+          <div class="field">
+            <label>Change plan</label>
+            <div style="display:flex; gap:8px;">
+              <select id="manage-plan-select" style="flex:1;">${planOptions}</select>
+              <button class="btn btn-secondary btn-sm" id="manage-change-plan-btn">Apply</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Subscription status</label>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-ghost btn-sm" id="manage-pause-btn">Pause</button>
+              <button class="btn btn-ghost btn-sm" id="manage-resume-btn">Resume</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="manage-credit-input">Add credit (₹)</label>
+            <div style="display:flex; gap:8px;">
+              <input id="manage-credit-input" type="number" min="0" step="0.01" style="flex:1;" />
+              <button class="btn btn-secondary btn-sm" id="manage-credit-btn">Add</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Apply discount</label>
+            <div style="display:flex; gap:8px;">
+              <input id="manage-discount-pct" type="number" min="0" max="100" placeholder="%" style="flex:1;" />
+              <input id="manage-discount-amt" type="number" min="0" step="0.01" placeholder="₹ flat" style="flex:1;" />
+              <button class="btn btn-secondary btn-sm" id="manage-discount-btn">Apply</button>
+            </div>
+            <span class="field-hint">Applies once, to this user's next subscribe/renew.</span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="modal-close-btn">Close</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const close = () => { root.innerHTML = ""; };
+  root.querySelector("#modal-close-btn").addEventListener("click", close);
+  root.querySelector(".modal-backdrop").addEventListener("click", (e) => {
+    if (e.target.classList.contains("modal-backdrop")) close();
+  });
+
+  const runAction = async (btn, fn, successMsg) => {
+    btn.disabled = true;
+    const original = btn.textContent;
+    btn.textContent = "Working...";
+    try {
+      const res = await fn();
+      toast(res?.message ?? successMsg, "success");
+    } catch (err) {
+      toast(err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = original;
+    }
+  };
+
+  root.querySelector("#manage-change-plan-btn").addEventListener("click", (e) => {
+    const planId = Number(document.getElementById("manage-plan-select").value);
+    runAction(e.target, () => Api.changeUserSubscription(userId, planId), "Plan changed.");
+  });
+  root.querySelector("#manage-pause-btn").addEventListener("click", (e) => {
+    runAction(e.target, () => Api.pauseUserSubscription(userId), "Subscription paused.");
+  });
+  root.querySelector("#manage-resume-btn").addEventListener("click", (e) => {
+    runAction(e.target, () => Api.resumeUserSubscription(userId), "Subscription resumed.");
+  });
+  root.querySelector("#manage-credit-btn").addEventListener("click", (e) => {
+    const amount = Number(document.getElementById("manage-credit-input").value || 0);
+    if (amount <= 0) { toast("Enter an amount greater than 0.", "error"); return; }
+    runAction(e.target, () => Api.addUserCredit(userId, amount), "Credit added.");
+  });
+  root.querySelector("#manage-discount-btn").addEventListener("click", (e) => {
+    const pct = Number(document.getElementById("manage-discount-pct").value || 0);
+    const amt = Number(document.getElementById("manage-discount-amt").value || 0);
+    if (pct <= 0 && amt <= 0) { toast("Enter a percentage or flat amount.", "error"); return; }
+    runAction(e.target, () => Api.applyUserDiscount(userId, pct, amt), "Discount applied.");
+  });
 }
 
 function userRowHtml(u) {
@@ -470,6 +746,7 @@ function userRowHtml(u) {
       <td><input data-field="is_verified" type="checkbox" ${u.is_verified ? "checked" : ""} /></td>
       <td style="white-space:nowrap;">
         <button class="btn btn-ghost btn-sm" data-save-user="${u.id}">Save</button>
+        <button class="btn btn-ghost btn-sm" data-manage-user="${u.id}" data-manage-name="${escapeHtml(u.full_name)}">Manage plan</button>
         <button class="btn btn-danger btn-sm" data-delete-user="${u.id}">Delete</button>
       </td>
     </tr>

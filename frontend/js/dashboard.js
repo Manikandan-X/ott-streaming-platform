@@ -41,8 +41,10 @@ async function loadDashboard() {
 function renderHero(item) {
   const hero = document.getElementById("hero-mount");
   if (!item) { hero.innerHTML = ""; return; }
+  const backdrop = Api.staticUrl(item.thumbnail_url);
   hero.innerHTML = `
     <div class="hero">
+      ${backdrop ? `<div class="hero-backdrop" style="background-image:url('${backdrop}')"></div>` : ""}
       <span class="tag">${item.is_featured ? "Featured" : "Trending now"}</span>
       <h1>${escapeHtml(item.title)}</h1>
       <p>${escapeHtml(item.description ?? "")}</p>

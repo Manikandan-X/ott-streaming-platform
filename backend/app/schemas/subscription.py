@@ -55,3 +55,32 @@ class SubscriptionPlanUpdateRequest(BaseSchema):
     video_quality: str
     download_allowed: bool
     is_active: bool
+    
+class ProrationPreviewResponse(BaseSchema):
+
+    current_plan: str
+    new_plan: str
+    remaining_days: int
+    unused_amount: Decimal
+    new_plan_price: Decimal
+    amount_to_pay: Decimal
+    action: str
+    
+class ChangePlanResponse(BaseSchema):
+
+    message: str
+    old_plan: str
+    new_plan: str
+    amount_paid: Decimal
+    
+class UsageMetricsResponse(BaseSchema):
+
+    plan_name: str
+    devices_used: int
+    max_devices: int
+    watched_contents: int
+    completed_contents: int
+    total_watch_minutes: int
+    usage_percentage: int
+    warning: bool
+    exceeded: bool
